@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Med Surge 3 Exam 2 - EXAM MODE</title>
+    <style>
+        :root {
+            --dark: #3b0764; --mid: #7c3aed; --accent: #f0abfc;
+            --bg: #faf5ff; --border: #d8b4fe; --hover: #ede9fe;
+            --nav: #e9d5ff; --rat-bg: #f3e8ff; --rat-border: #7c3aed; --text: #1e0a30;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Georgia', 'Times New Roman', serif; -webkit-tap-highlight-color: transparent; }
+        body { background: linear-gradient(145deg, var(--dark), var(--mid)); height:100vh; height:-webkit-fill-available; width:100vw; overflow:hidden; }
+        .container { width:100vw; height:100vh; height:-webkit-fill-available; background:var(--bg); display:flex; flex-direction:column; box-shadow:0 0 40px rgba(0,0,0,0.4); padding-bottom: env(safe-area-inset-bottom); }
+        .header { background:linear-gradient(145deg,var(--dark),var(--mid)); color:white; padding:12px 24px; flex-shrink:0; display:flex; justify-content:space-between; align-items:center; height:70px; border-bottom:4px solid var(--accent); }
+        .header h1 { font-size:1.35rem; font-weight:700; display:flex; align-items:center; gap:10px; letter-spacing:-0.02em; }
+        .header h1 span { background:var(--accent); color:var(--dark); font-size:0.82rem; padding:4px 12px; border-radius:40px; font-weight:700; font-family:'Georgia',serif; letter-spacing:0.05em; }
+        .subtitle { font-size:0.82rem; opacity:0.85; margin-top:3px; font-family:'Georgia',serif; }
+        .counter { background:rgba(255,255,255,0.15); padding:6px 20px; border-radius:60px; font-weight:700; font-size:1.1rem; border:2px solid var(--accent); }
+        .progress-container { width:100%; height:5px; background:var(--border); flex-shrink:0; }
+        .progress-bar { background:linear-gradient(90deg,var(--accent),var(--mid)); height:100%; width:0%; transition:width 0.35s ease; }
+        .main-content { flex:1; display:flex; flex-direction:column; overflow:hidden; padding:14px 22px; background:var(--bg); }
+        .chapter-indicator { background:#fff; padding:6px 16px; border-radius:60px; display:inline-flex; align-items:center; align-self:flex-start; margin-bottom:10px; font-weight:600; font-size:0.85rem; color:var(--dark); border:2px solid var(--border); box-shadow:0 2px 8px rgba(124,58,237,0.12); }
+        .chapter-indicator i { background:var(--dark); color:white; padding:2px 10px; border-radius:40px; margin-right:10px; font-style:normal; font-size:0.78rem; }
+        .badge { background:var(--accent); color:var(--dark); font-size:0.72rem; padding:3px 9px; border-radius:20px; margin-left:10px; font-weight:700; }
+        .result-tag { display:inline-block; padding:3px 12px; border-radius:30px; font-size:0.82rem; font-weight:700; margin-left:10px; }
+        .result-tag.correct { background:#dcfce7; color:#166534; border:1px solid #22c55e; }
+        .result-tag.incorrect { background:#fee2e2; color:#991b1b; border:1px solid #ef4444; }
+
+        .question-area { flex:1; background:white; border-radius:20px; padding:20px; box-shadow:0 8px 24px rgba(124,58,237,0.10); border:1.5px solid var(--border); overflow-y:auto; -webkit-overflow-scrolling:touch; margin-bottom:10px; display:flex; flex-direction:column; }
+        .question-header { display:flex; gap:14px; align-items:flex-start; margin-bottom:18px; }
+        .question-number { background:linear-gradient(145deg,var(--dark),var(--mid)); color:white; width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.2rem; font-weight:bold; flex-shrink:0; border:2px solid var(--accent); }
+        .question-text { font-size:1.08rem; line-height:1.6; color:var(--text); font-weight:600; flex:1; font-family:'Georgia',serif; }
+        .options-container { display:grid; gap:10px; margin-bottom:16px; }
+        .option { padding:13px 16px; border:1.5px solid var(--border); border-radius:14px; cursor:pointer; transition:all 0.15s; background:white; display:flex; align-items:center; gap:14px; font-size:0.97rem; min-height:52px; touch-action:manipulation; -webkit-user-select:none; user-select:none; font-family:'Georgia',serif; line-height:1.45; }
+        .option:hover { background:var(--hover); border-color:var(--mid); }
+        .option-letter { background:linear-gradient(145deg,var(--mid),var(--dark)); color:white; width:34px; height:34px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:0.95rem; flex-shrink:0; border:1.5px solid var(--accent); transition:all 0.15s; font-family:'Georgia',serif; }
+        .option.selected { background:#faf5ff; border-color:var(--mid); }
+        .option.selected .option-letter { background:var(--accent); color:var(--dark); border-color:var(--dark); }
+        .option.correct { background:#f0fdf4; border-color:#22c55e; }
+        .option.correct .option-letter { background:#16a34a; border-color:#166534; color:white; }
+        .option.incorrect { background:#fff1f2; border-color:#ef4444; }
+        .option.incorrect .option-letter { background:#dc2626; border-color:#991b1b; color:white; }
+
+        .rationale { background:var(--rat-bg); border:1.5px solid var(--rat-border); border-radius:14px; padding:15px; margin-top:8px; display:none; animation:slideIn 0.22s ease; flex-shrink:0; }
+        .rationale.show { display:block; }
+        .rationale h4 { color:var(--dark); font-size:0.95rem; margin-bottom:8px; display:flex; align-items:center; gap:8px; font-family:'Georgia',serif; }
+        .rationale p { color:var(--text); line-height:1.6; font-size:0.92rem; font-family:'Georgia',serif; }
+
+        .selected-indicator { font-size:0.82rem; color:var(--mid); margin-bottom:6px; font-style:italic; }
+
+        .navigation { display:flex; justify-content:space-between; align-items:center; padding:10px 16px; background:var(--nav); border-top:2px solid var(--border); flex-shrink:0; min-height:62px; flex-wrap:wrap; gap:8px; }
+        .nav-left { display:flex; gap:8px; flex-wrap:wrap; }
+        .nav-right { display:flex; gap:8px; }
+        .btn { padding:9px 18px; border:none; border-radius:50px; cursor:pointer; font-weight:700; transition:all 0.15s; display:flex; align-items:center; gap:7px; font-size:0.88rem; white-space:nowrap; box-shadow:0 3px 8px rgba(0,0,0,0.12); touch-action:manipulation; font-family:'Georgia',serif; }
+        .btn-primary { background:linear-gradient(145deg,var(--mid),var(--dark)); color:white; }
+        .btn-primary:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 6px 14px rgba(124,58,237,0.3); }
+        .btn-secondary { background:linear-gradient(145deg,var(--mid),var(--dark)); color:white; opacity:0.8; }
+        .btn-secondary:hover:not(:disabled) { transform:translateY(-2px); opacity:1; }
+        .btn-random { background:linear-gradient(145deg,var(--accent),#c026d3); color:var(--dark); }
+        .btn-random:hover:not(:disabled) { transform:translateY(-2px); }
+        .btn-chapter { background:white; color:var(--dark); border:1.5px solid var(--border); }
+        .btn-chapter:hover { background:var(--hover); transform:translateY(-2px); }
+        .btn-cancel { background:linear-gradient(145deg,#fca5a5,#f87171); color:white; display:none; }
+        .btn-cancel.show { display:flex; }
+        .btn-skip { background:linear-gradient(145deg,#94a3b8,#64748b); color:white; }
+        .btn-skip:hover:not(:disabled) { transform:translateY(-2px); }
+        .btn:disabled { opacity:0.38; cursor:not-allowed; transform:none !important; }
+
+        /* Modal */
+        .modal-overlay { display:none; position:fixed; inset:0; background:rgba(59,7,100,0.55); z-index:200; align-items:center; justify-content:center; backdrop-filter:blur(4px); }
+        .modal-overlay.open { display:flex; }
+        .modal { background:white; border-radius:24px; width:min(92vw,680px); height:86vh; display:flex; flex-direction:column; box-shadow:0 24px 60px rgba(59,7,100,0.35); overflow:hidden; animation:modalPop 0.2s ease; }
+        .modal-header { background:linear-gradient(145deg,var(--dark),var(--mid)); color:white; padding:16px 22px; display:flex; align-items:center; justify-content:space-between; border-bottom:3px solid var(--accent); flex-shrink:0; }
+        .modal-header h2 { font-size:1.1rem; font-weight:700; font-family:'Georgia',serif; }
+        .modal-close { background:rgba(255,255,255,0.2); border:none; color:white; width:30px; height:30px; border-radius:50%; cursor:pointer; font-size:1rem; display:flex; align-items:center; justify-content:center; }
+        .modal-close:hover { background:rgba(255,255,255,0.4); }
+        .modal-search { padding:12px 18px; border-bottom:1px solid #f3e8ff; flex-shrink:0; }
+        .modal-search input { width:100%; padding:8px 14px; border:1.5px solid var(--border); border-radius:50px; font-size:0.92rem; outline:none; font-family:'Georgia',serif; }
+        .modal-search input:focus { border-color:var(--mid); }
+        .modal-body { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:14px 18px; display:flex; flex-direction:column; gap:10px; min-height:0; }
+        .ch-card { border:1.5px solid #e9d5ff; border-radius:14px; padding:11px 15px; cursor:pointer; transition:all 0.15s; display:flex; align-items:center; gap:12px; background:white; }
+        .ch-card:hover { border-color:var(--mid); background:var(--hover); transform:translateY(-2px); box-shadow:0 4px 12px rgba(124,58,237,0.1); }
+        .ch-card.active { border-color:var(--mid); background:#faf5ff; box-shadow:0 4px 12px rgba(124,58,237,0.15); }
+        .ch-card.hidden { display:none !important; }
+        .ch-num { background:linear-gradient(145deg,var(--dark),var(--mid)); color:white; width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.88rem; flex-shrink:0; border:1.5px solid var(--accent); }
+        .ch-info { flex:1; min-width:0; }
+        .ch-title { font-weight:600; font-size:0.82rem; color:#333; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-family:'Georgia',serif; }
+        .ch-count { font-size:0.72rem; color:#888; margin-top:2px; }
+
+        @keyframes slideIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes modalPop { from { opacity:0; transform:scale(0.93) translateY(18px); } to { opacity:1; transform:scale(1) translateY(0); } }
+
+        @media (max-width: 430px) {
+            .header { padding:10px 13px; height:auto; min-height:58px; }
+            .header h1 { font-size:1rem; }
+            .subtitle { font-size:0.7rem; }
+            .counter { font-size:0.88rem; padding:5px 11px; }
+            .main-content { padding:9px 11px; }
+            .question-text { font-size:0.97rem; }
+            .option { font-size:0.9rem; padding:11px 12px; }
+            .btn { padding:8px 13px; font-size:0.82rem; }
+            .navigation { padding:8px 10px; }
+            .question-area { padding:13px; border-radius:16px; }
+            .chapter-indicator { font-size:0.76rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1>🫁 MED SURGE 3 EXAM 2 <span>EXAM MODE</span></h1>
+            <div class="subtitle">50 questions &nbsp;·&nbsp; BSN 2 Version &nbsp;·&nbsp; Respiratory · Cardiac · Shock</div>
+        </div>
+        <div class="counter" id="counter">1/50</div>
+    </div>
+    <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="main-content">
+        <div class="chapter-indicator" id="chapterDisplay">
+            <i id="chapterIcon">📘</i>
+            <span id="chapterName">Topic</span>
+            <span class="badge" id="qTypeBadge">Single</span>
+            <span id="resultTag" class="result-tag"></span>
+        </div>
+        <div class="question-area">
+            <div class="question-header">
+                <div class="question-number" id="questionNumber">1</div>
+                <div class="question-text" id="question"></div>
+            </div>
+            <div class="options-container" id="options"></div>
+            <div id="selectedCount" class="selected-indicator"></div>
+            <div class="rationale" id="rationale">
+                <h4>📘 RATIONALE</h4>
+                <p id="rationaleText"></p>
+            </div>
+        </div>
+    </div>
+    <div class="navigation">
+        <div class="nav-left">
+            <button class="btn btn-secondary" id="prevBtn" onclick="previousCard()">← Prev</button>
+            <button class="btn btn-random" onclick="randomCard()">🎲 Random</button>
+            <button class="btn btn-chapter" onclick="openChapterModal()">📚 Chapter</button>
+        </div>
+        <div class="nav-right">
+            <button class="btn btn-skip" onclick="skipQuestion()">⏭ Skip</button>
+            <button class="btn btn-cancel" id="cancelBtn" onclick="cancelSelection()">✕ Clear</button>
+            <button class="btn btn-primary" id="nextBtn" onclick="nextCard()">Next →</button>
+        </div>
+    </div>
+</div>
+
+<!-- Chapter Modal -->
+<div class="modal-overlay" id="chapterModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>📚 Jump to Topic</h2>
+            <button class="modal-close" onclick="closeChapterModal()">✕</button>
+        </div>
+        <div class="modal-search">
+            <input type="text" id="chSearch" placeholder="🔍  Search topics..." oninput="filterChapters(this.value)" />
+        </div>
+        <div class="modal-body" id="chapterGrid"></div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var currentQuestion = 0;
+    var selectedOptions = [];
+    var answered = false;
+
+    var questions = [
+        {q:"A lobectomy is scheduled for a patient with stage I non-small cell lung cancer. The patient tells the nurse, \"I would rather have chemotherapy than surgery.\" Which response by the nurse is most appropriate?", opts:["Tell me what you know about the treatments available.","Did you have any bad experience with previous surgeries?","Are you afraid that the surgery will be very painful?","Surgery is the treatment of choice for stage one lung cancer."], correct:[0], rationale:"This response uses therapeutic communication by encouraging the patient to express their understanding and feelings about treatment options. It helps the nurse assess the patient's knowledge, clarify misconceptions, and provide appropriate education without being dismissive.", chapter:1, chapName:"Respiratory & Lung", displayNumber:1},
+        {q:"When analyzing the waveforms on a patient's ECG, the nurse will need to investigate further upon finding a:", opts:["PR interval of 0.18 seconds","QRS interval of 0.14 seconds","QT interval of 0.34 seconds","T wave of 0.16 seconds"], correct:[1], rationale:"A normal QRS duration is 0.06–0.10 seconds. A QRS of 0.14 seconds is prolonged, indicating delayed ventricular conduction — such as a bundle branch block — and requires further investigation. PR of 0.18 s is normal (0.12–0.20). QT of 0.34 s is normal (0.32–0.44). T waves are evaluated by shape, not seconds.", chapter:2, chapName:"Cardiac & ECG", displayNumber:2},
+        {q:"A nurse in a clinic sees a client who has an acute asthma exacerbation. Which of the following medications should reduce the symptoms?", opts:["Budesonide dry powder inhaler","Cromolyn via metered-dose inhaler","Albuterol via jet nebulizer","Montelukast orally"], correct:[2], rationale:"Albuterol is a short-acting beta₂-adrenergic agonist (SABA) that provides rapid bronchodilation by relaxing bronchial smooth muscle. It is the first-line rescue medication for acute asthma exacerbations, relieving wheezing and airway constriction within minutes. Budesonide, cromolyn, and montelukast are long-term controller medications.", chapter:1, chapName:"Respiratory & Lung", displayNumber:3},
+        {q:"For which manifestation will the nurse monitor when caring for the client with distributive shock resulting from an anaphylactic event?", opts:["Increased blood pressure and cardiac output","Decreased blood pressure and edema","Decreased blood pressure and respiratory rate","Increased heart rate and blood pressure"], correct:[1], rationale:"Anaphylaxis causes massive histamine release leading to vasodilation (→ hypotension) and increased capillary permeability (→ fluid leaks into tissues causing edema, especially airway and facial swelling). Bronchoconstriction causes respiratory distress. Tachycardia is a compensatory response, but the defining signs are low BP and edema.", chapter:3, chapName:"Shock", displayNumber:4},
+        {q:"A nurse is preparing to provide tracheostomy care for a client with a non-disposable tracheostomy tube post total laryngectomy. Which of the following equipment should the nurse plan to use? (Select all that apply.)", opts:["Sterile basin","Sterile water","Clean gloves","Sterile cotton balls","Sterile cotton-tipped applicators"], correct:[0,1,4], rationale:"Sterile technique must be maintained for non-disposable tracheostomy care post-laryngectomy. Sterile basin holds sterile solutions for cleaning the inner cannula. Sterile water rinses residue after cleaning. Sterile cotton-tipped applicators clean around the stoma and under the faceplate. Clean gloves are insufficient — sterile gloves are required. Cotton balls shed fibers and are not used.", chapter:4, chapName:"Airway & Tracheostomy", displayNumber:5},
+        {q:"The nurse has just auscultated coarse crackles bilaterally on a patient with a tracheostomy tube in place. If the patient is unsuccessful in coughing up secretions, what action should the nurse take?", opts:["Encourage increased incentive spirometer use","Put on sterile gloves and use a sterile catheter to suction","Encourage the patient to increase oral fluid intake","Preoxygenate the patient for 3 minutes before suctioning"], correct:[1], rationale:"Coarse bilateral crackles with inability to clear secretions indicates retained airway secretions causing obstruction. The immediate priority is airway patency — achieved by sterile suctioning through the tracheostomy. Preoxygenation is done just before suctioning, not as the first response to assess and act.", chapter:4, chapName:"Airway & Tracheostomy", displayNumber:6},
+        {q:"A client with serum potassium level of 6.6 mEq/L would have a characteristic ECG configuration of:", opts:["Increased PR interval","Tall T wave","Inverted QRS complex","No change"], correct:[1], rationale:"A potassium of 6.6 mEq/L indicates hyperkalemia. The earliest and most classic ECG change is tall, peaked (tented) T waves. As levels rise further: QRS widens, PR prolongs, P waves disappear. Untreated hyperkalemia can progress to ventricular fibrillation or asystole.", chapter:2, chapName:"Cardiac & ECG", displayNumber:7},
+        {q:"A nurse cares for a female patient who has a family history of cystic fibrosis. The patient asks, \"Will my children have cystic fibrosis?\" How would the nurse respond?", opts:["\"Since many of your family members are carriers, your children will also be carriers.\"","\"Cystic fibrosis is autosomal recessive. If you are a carrier, your children will have the disorder.\"","\"Since you have a family history of CF, I would encourage you and your partner to be tested.\"","\"Cystic fibrosis is caused by a protein controlling chloride movement. Adjusting diet decreases spread.\""], correct:[2], rationale:"CF is autosomal recessive — a child must inherit two defective CF genes to have the disease. A family history doesn't guarantee the patient is even a carrier. Genetic testing for both partners determines carrier status and gives accurate risk assessment (25% chance of CF, 50% carrier, 25% unaffected if both parents are carriers).", chapter:1, chapName:"Respiratory & Lung", displayNumber:8},
+        {q:"During change-of-shift report, the nurse learns a patient with a large MI has been having frequent PVCs. When monitoring the patient for the effects of PVCs, the nurse will check the patient's:", opts:["Medications","Recent electrolyte values","Apical-radial heart rate","Oxygen saturation"], correct:[3], rationale:"PVCs decrease cardiac output by interrupting normal ventricular filling. In a large MI patient, this reduces oxygen delivery to tissues and the myocardium. The nurse monitors oxygen saturation (SpO₂) to detect hypoxia, which can both result from and worsen PVCs. Hypoxia itself is also a trigger for PVCs.", chapter:2, chapName:"Cardiac & ECG", displayNumber:9},
+        {q:"ABG Analysis — Interpret the following: pH 7.40, PaCO₂ 40, PaO₂ 55, HCO₃ 25", opts:["Respiratory alkalosis with hypoxemia","Metabolic acidosis with normoxemia","Normal ABG with hypoxemia","Compensated metabolic alkalosis"], correct:[2], rationale:"pH 7.40 = normal. PaCO₂ 40 = normal. HCO₃ 25 = normal. Acid-base balance is completely normal. However, PaO₂ 55 mmHg is low (normal 80–100 mmHg), indicating hypoxemia — impaired oxygenation despite normal ventilation and acid-base.", chapter:5, chapName:"ABG Interpretation", displayNumber:10},
+        {q:"Which information obtained when assessing a patient with ARDS on mechanical ventilation with high PEEP indicates a complication of ventilator therapy is occurring?", opts:["The patient has sinus bradycardia rate 52","The patient's PaO₂ is 50 mmHg and SaO₂ is 88%","The patient has subcutaneous emphysema","The patient has bronchial breath sounds in both lung fields"], correct:[2], rationale:"Subcutaneous emphysema (air trapped under skin) in a patient receiving high PEEP is a serious sign of barotrauma — alveolar rupture allowing air to leak into subcutaneous tissues. High PEEP increases alveolar pressure, which can overdistend and rupture alveoli, causing pneumothorax, pneumomediastinum, or subcutaneous emphysema.", chapter:1, chapName:"Respiratory & Lung", displayNumber:11},
+        {q:"When prone positioning is used for a patient with ARDS, which information indicates the positioning is effective?", opts:["The patient's PaO₂ is 89 mmHg and SaO₂ is 91%","Endotracheal suctioning results in minimal mucous return","Sputum and blood cultures show no growth after 24 hours","The skin on the patient's back is intact and without redness"], correct:[0], rationale:"The goal of prone positioning in ARDS is improved oxygenation by recruiting previously collapsed posterior alveoli and improving V/Q matching. PaO₂ 89 mmHg and SaO₂ 91% demonstrate a positive oxygenation response, confirming therapy effectiveness.", chapter:1, chapName:"Respiratory & Lung", displayNumber:12},
+        {q:"A patient with diabetes is admitted unresponsive with K 2.8 mEq/L, Na 138, glucose 628 mg/dL. Cardiac monitoring shows multifocal PVCs. The nurse understands the PVCs are most likely caused by:", opts:["Dehydration","Hyperglycemia","Hypoxemia","Hypokalemia"], correct:[3], rationale:"Serum potassium 2.8 mEq/L is significant hypokalemia. Low potassium increases myocardial irritability, causing ectopic beats (PVCs) and life-threatening arrhythmias. In DKA/HHS, insulin treatment shifts potassium into cells, further lowering serum K⁺. This is the direct cause of the PVCs in this scenario.", chapter:2, chapName:"Cardiac & ECG", displayNumber:13},
+        {q:"A patient is diagnosed with a large pulmonary embolism. When explaining respiratory failure to the patient, which information will the nurse include?", opts:["\"Oxygen transfer is slow because of thick membranes between air sacs and lung circulation.\"","\"Thick secretions in small airways are blocking air from moving into the air sacs.\"","\"Large areas of your lungs are getting good blood flow but are not receiving enough air.\"","\"Blood flow through some areas of your lungs is decreased even though you are taking adequate breaths.\""], correct:[3], rationale:"A pulmonary embolism blocks pulmonary arteries, preventing blood from reaching parts of the lung. Ventilation (airflow) is adequate, but perfusion (blood flow) is impaired — creating a V/Q mismatch. Blood is ventilated but not perfused, so gas exchange is impaired despite adequate breathing.", chapter:1, chapName:"Respiratory & Lung", displayNumber:14},
+        {q:"In analyzing an ECG rhythm strip, the nurse uses knowledge that the time of conduction through the Purkinje fibers is represented by the:", opts:["P wave","PR interval","QT interval","QRS complex"], correct:[3], rationale:"The QRS complex represents ventricular depolarization, which includes conduction through the bundle of His, bundle branches, and Purkinje fibers, leading to ventricular contraction. The P wave represents atrial depolarization. The PR interval represents AV node conduction delay.", chapter:2, chapName:"Cardiac & ECG", displayNumber:15},
+        {q:"A nurse assesses a patient with COPD. Which questions would the nurse ask to determine the patient's activity tolerance? (Select all that apply.)", opts:["\"What color is your sputum?\"","\"Do you have any difficulty sleeping?\"","\"How long does it take to perform your morning routine?\"","\"Do you walk upstairs every day?\"","\"Have you lost any weight lately?\""], correct:[1,2,3,4], rationale:"Activity tolerance in COPD is assessed by evaluating how breathing affects daily function. Sleep difficulty (orthopnea/fatigue), ADL duration (how long morning routine takes), exercise tolerance (stairs), and weight loss (high energy expenditure from work of breathing) all directly measure functional capacity. Sputum color assesses infection, not activity tolerance.", chapter:1, chapName:"Respiratory & Lung", displayNumber:16},
+        {q:"A patient with massive trauma and possible spinal cord injury is admitted to the ED. The nurse suspects neurogenic shock in addition to hypovolemic shock based on finding:", opts:["Cool, clammy skin","Shortness of breath","Heart rate of 48 beats/min","BP of 82/40 mmHg"], correct:[2], rationale:"Neurogenic shock (from spinal cord injury) causes loss of sympathetic tone, resulting in vasodilation (hypotension) AND unopposed parasympathetic activity causing bradycardia. A heart rate of 48 bpm distinguishes neurogenic from hypovolemic shock, where tachycardia is expected. Warm, dry skin (not cool/clammy) is also seen in neurogenic shock.", chapter:3, chapName:"Shock", displayNumber:17},
+        {q:"The nurse is caring for a hospitalized older patient with nasal packing after a nosebleed. Which assessment finding requires the most immediate action?", opts:["Temperature of 100.1°F (37.8°C)","The nose appears red and swollen","Oxygen saturation is 89%","The patient reports pain level 8/10"], correct:[2], rationale:"SpO₂ of 89% indicates hypoxemia — a priority requiring immediate intervention. Nasal packing can obstruct the airway or force mouth-only breathing, leading to inadequate ventilation. The nurse must assess airway patency and ensure supplemental oxygen. Fever and pain are concerning but not immediately life-threatening.", chapter:4, chapName:"Airway & Tracheostomy", displayNumber:18},
+        {q:"ABG Analysis — Interpret the following: pH 7.15, PaCO₂ 65, PaO₂ 80, HCO₃ 15", opts:["Respiratory acidosis with hypoxemia","Mixed (combined) respiratory and metabolic acidosis with normoxemia","Partially compensated metabolic acidosis","Compensated respiratory acidosis"], correct:[1], rationale:"pH 7.15 = acidotic. PaCO₂ 65 = elevated → respiratory acidosis component. HCO₃ 15 = low → metabolic acidosis component. PaO₂ 80 = normal (normoxemic). Both respiratory and metabolic systems are contributing to acidosis — this is a mixed (combined) acidosis.", chapter:5, chapName:"ABG Interpretation", displayNumber:19},
+        {q:"A nurse is preparing to suction a client with a tracheostomy. Identify the correct sequence of actions:", opts:["1-Adjust suction → 2-Don sterile gloves → 3-Check catheter function → 4-Hyperoxygenate → 5-Insert without suction → 6-Apply suction while rotating → 7-Assess clearance","1-Don sterile gloves → 2-Adjust suction → 3-Hyperoxygenate → 4-Insert without suction → 5-Apply suction → 6-Check catheter → 7-Assess clearance","1-Hyperoxygenate → 2-Don sterile gloves → 3-Adjust suction → 4-Check catheter → 5-Insert without suction → 6-Apply suction → 7-Assess clearance","1-Check catheter → 2-Adjust suction → 3-Don sterile gloves → 4-Hyperoxygenate → 5-Insert without suction → 6-Apply suction rotating → 7-Assess clearance"], correct:[0], rationale:"Correct sequence: (1) Adjust suction to appropriate pressure, (2) Don sterile gloves, (3) Check catheter function with sterile NS, (4) Hyperoxygenate (100% O₂ for 30–60 seconds), (5) Insert catheter without suction, (6) Apply suction while rotating catheter on withdrawal (no more than 10–15 seconds), (7) Assess for secretion clearance and repeat as needed.", chapter:4, chapName:"Airway & Tracheostomy", displayNumber:20},
+        {q:"To evaluate both oxygenation AND ventilation in a patient with acute respiratory failure, the nurse uses findings revealed with:", opts:["Chest x-rays","Pulse oximetry","Hemodynamic monitoring","Arterial blood gas (ABG) analysis"], correct:[3], rationale:"ABG analysis is the gold standard for evaluating both oxygenation (PaO₂, SaO₂) and ventilation (PaCO₂). Pulse oximetry only measures oxygenation. Chest x-ray shows structural changes. Hemodynamic monitoring measures cardiovascular status, not gas exchange.", chapter:5, chapName:"ABG Interpretation", displayNumber:21},
+        {q:"A nurse is teaching a client who is obese and has obstructive sleep apnea how to decrease nightly apneic episodes. Which client statement indicates understanding?", opts:["\"I'll sleep better if I take a sleeping pill at night.\"","\"If I could lose about 50 pounds, I might stop having so many apneic episodes.\"","\"I'll get a humidifier to run at my bedside at night.\"","\"It might help if I tried sleeping only on my back.\""], correct:[1], rationale:"Obesity is a major risk factor for OSA because excess weight causes upper airway collapse during sleep. Weight loss reduces airway obstruction, decreases apneic episodes, and can significantly improve oxygenation and sleep quality. Sleeping pills worsen OSA, and supine positioning worsens airway collapse.", chapter:1, chapName:"Respiratory & Lung", displayNumber:22},
+        {q:"A nurse obtains a history from a patient with a 35 pack-year smoking history who reports hoarseness, throat tightness, and difficulty swallowing. Which question is most important to ask?", opts:["\"How much alcohol do you drink in an average week?\"","\"Do you have a family history of head or neck cancer?\"","\"Have you had frequent streptococcal throat infections?\"","\"Do you use antihistamines for upper airway congestion?\""], correct:[0], rationale:"A 35 pack-year history with hoarseness, throat tightness, and dysphagia raises strong suspicion for laryngeal or oropharyngeal cancer. The two major risk factors for head and neck cancer are tobacco AND excessive alcohol use — and their combination multiplies risk dramatically. Assessing alcohol intake is critical for cancer risk evaluation.", chapter:1, chapName:"Respiratory & Lung", displayNumber:23},
+        {q:"The nurse working on a telemetry floor would recognize that the most dangerous dysrhythmias are:", opts:["Atrial dysrhythmias","Junctional dysrhythmias","Nodal dysrhythmias","Ventricular dysrhythmias"], correct:[3], rationale:"Ventricular dysrhythmias are the most dangerous because they directly impair the heart's ability to pump blood to the body and brain. They cause severe decreases in cardiac output, loss of consciousness, and sudden cardiac death if not treated immediately. V-fib and pulseless V-tach are cardiac arrest rhythms.", chapter:2, chapName:"Cardiac & ECG", displayNumber:24},
+        {q:"The emergency department nurse assesses for which clinical manifestation in the client suspected to be in the nonprogressive (compensatory) stage of shock?", opts:["Decreased heart rate and decreased urinary output","Increased heart rate and decreased urinary output","Increased pulse pressure and increased heart rate","Decreased pulse pressure and decreased heart rate"], correct:[1], rationale:"In compensatory shock, the sympathetic nervous system activates catecholamines causing tachycardia (increased HR) to maintain cardiac output. RAAS activation causes sodium/water retention — decreasing urinary output. Blood pressure may still be near-normal at this stage due to compensation.", chapter:3, chapName:"Shock", displayNumber:25},
+        {q:"A nurse teaches a patient with COPD about nutrition. Which statements would the nurse include? (Select all that apply.)", opts:["\"Rest before meals if you have dyspnea.\"","\"Eat high-fiber foods to promote gastric emptying.\"","\"Have about six small meals a day.\"","\"Avoid drinking fluids just before and during meals.\"","\"Increase carbohydrate intake for energy.\""], correct:[0,2,3], rationale:"COPD patients experience dyspnea and early satiety from hyperinflation. Resting before meals reduces O₂ demand allowing more comfortable eating. Six small meals prevent gastric distention (which elevates the diaphragm and worsens dyspnea). Avoiding fluids with meals prevents early fullness. High fiber increases gas/bloating. High carbs increase CO₂ production — problematic in COPD.", chapter:1, chapName:"Respiratory & Lung", displayNumber:26},
+        {q:"A patient newly diagnosed with lung cancer tells the nurse, \"I don't think I'm going to live to see my next birthday.\" Which is the best initial response?", opts:["\"Do you think that taking an antidepressant medication would be helpful?\"","\"Would you like to talk to the hospital chaplain about your feelings?\"","\"Are you ready to talk with family members about dying?\"","\"Can you tell me what it is that makes you think you will die so soon?\""], correct:[3], rationale:"This response uses therapeutic communication by inviting the patient to explore and express their feelings about prognosis. It helps the nurse understand the patient's fears and perceptions without giving false reassurance or jumping to solutions. The priority is to listen and assess the patient's emotional state before intervening.", chapter:1, chapName:"Respiratory & Lung", displayNumber:27},
+        {q:"Which finding indicates that administered nifedipine (Procardia) was effective for a patient with idiopathic pulmonary arterial hypertension (IPAH)?", opts:["Patient reports a decrease in exertional dyspnea","Blood pressure is less than 140/90 mmHg","Heart rate is between 60 and 100 beats/min","Patient's chest x-ray indicates clear lung fields"], correct:[0], rationale:"Nifedipine is a calcium channel blocker that causes pulmonary artery vasodilation in IPAH, reducing pulmonary vascular resistance and right ventricular workload. The most direct effectiveness indicator is improved symptoms — particularly decreased exertional dyspnea and improved exercise tolerance.", chapter:1, chapName:"Respiratory & Lung", displayNumber:28},
+        {q:"A nurse is caring for a patient who has had a total laryngectomy and radical neck dissection. During the first 24 hours after surgery, what is the priority nursing action?", opts:["Monitor for bleeding","Maintain adequate IV fluid intake","Suction tracheostomy every eight hours","Keep the patient in semi-Fowler's position"], correct:[0], rationale:"In the first 24 hours post total laryngectomy and radical neck dissection, the priority is monitoring for bleeding and airway compromise. The surgical site involves major head and neck blood vessels — even small bleeding can quickly obstruct the airway or tracheostomy. Signs include frequent swallowing, oozing at the incision, increased pulse, decreased BP, or respiratory distress.", chapter:4, chapName:"Airway & Tracheostomy", displayNumber:29},
+        {q:"A nurse is teaching a client with asthma how to use a metered-dose inhaler (MDI). Identify the correct sequence of steps:", opts:["1-Inhale deeply/exhale → 2-Place lips on mouthpiece → 3-Breathe in while pushing canister → 4-Hold breath 10s → 5-Exhale through pursed lips → 6-Wait 60s between puffs","1-Place lips on mouthpiece → 2-Inhale deeply/exhale → 3-Hold breath 10s → 4-Breathe in while pushing canister → 5-Wait 60s → 6-Exhale through pursed lips","1-Push canister → 2-Inhale deeply → 3-Place lips on mouthpiece → 4-Exhale → 5-Hold breath → 6-Exhale pursed lips","1-Exhale → 2-Breathe in while pushing → 3-Place lips → 4-Hold 10s → 5-Wait 60s → 6-Inhale"], correct:[0], rationale:"Correct MDI sequence: (1) Inhale deeply then exhale completely to maximize airway space, (2) Seal lips firmly around mouthpiece, (3) Breathe in slowly and deeply over 2–3 seconds while pressing the canister, (4) Hold breath for 10 seconds to allow medication deposition, (5) Exhale slowly through pursed lips, (6) Wait 60 seconds between each puff.", chapter:1, chapName:"Respiratory & Lung", displayNumber:30},
+        {q:"While caring for a patient admitted with a pulmonary embolism, the nurse notes SpO₂ changes from 94% to 88%. The nurse will:", opts:["Suction the patient's oropharynx","Help the patient to sit in a more upright position","Increase the oxygen flow rate","Assist the patient to cough and deep-breathe"], correct:[2], rationale:"PE causes impaired perfusion — not secretion obstruction — so suctioning and coughing won't help. SpO₂ below 90% indicates hypoxemia requiring immediate intervention. Increasing oxygen flow rate is the priority action to improve oxygenation. Head elevation is supportive but oxygen delivery is the most effective immediate action.", chapter:1, chapName:"Respiratory & Lung", displayNumber:31},
+        {q:"Which statement by the nurse correctly explains the purpose of PEEP to family members of a patient with ARDS?", opts:["\"PEEP will prevent fibrosis of the lung from occurring.\"","\"PEEP allows the ventilator to deliver 100% oxygen to the lungs.\"","\"PEEP prevents the lung air sacs from collapsing during exhalation.\"","\"PEEP will push more air into the lungs during inhalation.\""], correct:[2], rationale:"PEEP (Positive End-Expiratory Pressure) maintains a small positive pressure in the lungs at the end of exhalation. This keeps alveoli open, improving gas exchange and oxygenation — critical in ARDS where alveoli collapse due to fluid and inflammation. PEEP prevents alveolar derecruitment.", chapter:1, chapName:"Respiratory & Lung", displayNumber:32},
+        {q:"A client suspected of having internal bleeding after a motor vehicle accident presents with hypovolemic shock. Which initial clinical manifestation would the nurse expect to find?", opts:["Cool, pale skin","Increased respiratory rate","Decreased urinary output","Increased heart rate"], correct:[3], rationale:"The first and most sensitive sign of hypovolemic shock is tachycardia. As blood volume falls, the sympathetic nervous system activates catecholamines that increase heart rate to maintain cardiac output and tissue perfusion. This compensatory tachycardia occurs before BP drops, skin changes, or decreased urine output become apparent.", chapter:3, chapName:"Shock", displayNumber:33},
+        {q:"When a client develops sinus bradycardia after a myocardial infarction (MI), the nurse would anticipate the administration of:", opts:["Atropine","Digitalis","Propranolol","Procainamide"], correct:[0], rationale:"Post-MI sinus bradycardia occurs from increased vagal tone or SA node damage (especially in inferior wall MI). Atropine, an anticholinergic (parasympatholytic), blocks vagal stimulation and increases heart rate. It is the first-line drug for symptomatic bradycardia per ACLS guidelines. Propranolol and digitalis would worsen bradycardia.", chapter:2, chapName:"Cardiac & ECG", displayNumber:34},
+        {q:"When weaning a COPD patient from mechanical ventilation, which patient assessment indicates that the weaning protocol should be discontinued?", opts:["The patient's respiratory rate is 32 breaths/min","The patient's spontaneous tidal volume is 500 mL","The patient's heart rate is 98 beats/min","The patient's oxygen saturation is 94%"], correct:[0], rationale:"A respiratory rate of 32 breaths/min during weaning indicates respiratory distress — the patient is fatiguing and cannot maintain adequate independent ventilation. Acceptable weaning parameters: RR < 25, tidal volume ≥ 5 mL/kg, SpO₂ ≥ 90%, HR < 120. RR of 32 clearly signals failure to tolerate weaning.", chapter:1, chapName:"Respiratory & Lung", displayNumber:35},
+        {q:"An hour after left thoracotomy, a patient reports incisional pain 7/10 and has decreased left-sided breath sounds. The pleural drainage system shows 100 mL of bloody drainage and a large air leak. Which action should the nurse take?", opts:["Clamp the chest tube in two places","Administer the prescribed morphine","Milk the chest tube to remove any clots","Assist the patient with incentive spirometry"], correct:[1], rationale:"Severe pain (7/10) post-thoracotomy limits deep breathing and coughing, causing atelectasis. Decreased breath sounds on the operative side likely reflect shallow breathing from pain, not a new complication. 100 mL bloody drainage with air leak is expected in the first hour post-thoracotomy. Priority is pain control with morphine, which will then allow effective breathing and incentive spirometry.", chapter:1, chapName:"Respiratory & Lung", displayNumber:36},
+        {q:"A nurse cares for a patient with arthritis who reports frequent asthma attacks. What action would the nurse take first?", opts:["Review the patient's pulmonary function test results","Ask about medications the patient is currently taking","Assess how frequently the patient uses a bronchodilator","Consult the provider and request arterial blood gases"], correct:[1], rationale:"The first action is to identify a possible trigger. Arthritis patients commonly take NSAIDs (aspirin, ibuprofen, naproxen), which trigger bronchospasm and exacerbate asthma in susceptible individuals — known as aspirin-induced asthma (Samter's Triad). Identifying and stopping the offending medication is the priority assessment.", chapter:1, chapName:"Respiratory & Lung", displayNumber:37},
+        {q:"A nurse assesses several patients with a history of asthma. Which patient would the nurse assess first?", opts:["A 27-year-old with a heart rate of 120 beats/min","A 48-year-old with oxygen saturation 92% at rest","A 35-year-old with a longer expiratory than inspiratory phase","A 66-year-old with a barrel chest and clubbed fingernails"], correct:[0], rationale:"Heart rate of 120 bpm (tachycardia) in an asthma patient indicates respiratory distress and compensatory response to hypoxemia — signaling possible progression to respiratory failure. This is the most acute finding and requires immediate assessment and intervention. SpO₂ 92% is concerning but less immediately critical than tachycardia suggesting active decompensation.", chapter:1, chapName:"Respiratory & Lung", displayNumber:38},
+        {q:"A patient who had a total laryngectomy previously expressed hopelessness about loss of control over personal care. Which information indicates that this identified problem is resolving?", opts:["The patient asks to learn how to clean the tracheostomy stoma","The patient allows the nurse to suction the tracheostomy","The patient's spouse provides the daily tracheostomy care","The patient uses a communication board to request 'No visitors'"], correct:[0], rationale:"Asking to learn self-care (cleaning the tracheostomy stoma) demonstrates the patient is regaining a sense of control and independence — directly addressing the hopelessness. Active engagement in learning self-care signals emotional adjustment to body image changes and is the most positive indicator of the identified problem resolving.", chapter:4, chapName:"Airway & Tracheostomy", displayNumber:39},
+        {q:"While caring for a seriously ill patient, the nurse determines the patient may be in the compensatory stage of shock upon finding:", opts:["Cold, mottled extremities","Heart rate of 120 and cool, clammy skin","Restlessness and apprehension","Systolic BP less than 90 mmHg"], correct:[2], rationale:"In the compensatory stage, blood pressure may still be near-normal, but the sympathetic nervous system causes subtle mental status changes from decreased cerebral perfusion. Restlessness and apprehension are the earliest signs. Cool/clammy skin with HR 120 suggests later stages. Mottled extremities and systolic BP < 90 indicate progressive/refractory shock.", chapter:3, chapName:"Shock", displayNumber:40},
+        {q:"A client's ECG reveals a rapid atrial rate of 300 beats/min and P waves that resemble a 'saw-toothed' pattern without 1:1 conduction. The nurse would identify this dysrhythmia as:", opts:["Atrial fibrillation","Atrial flutter","Paroxysmal atrial tachycardia","Sinoatrial block"], correct:[1], rationale:"Atrial flutter is characterized by: atrial rate 250–350 bpm, saw-toothed 'flutter waves' (best seen in leads II, III, aVF), and variable AV conduction ratio (typically 2:1, 3:1, or 4:1) — meaning not every atrial impulse reaches the ventricles. Atrial fibrillation has chaotic P waves, not saw-toothed.", chapter:2, chapName:"Cardiac & ECG", displayNumber:41},
+        {q:"A nurse is monitoring a client with a chest tube for a right-sided pneumothorax. The client complains of chest burning. Which action should the nurse take?", opts:["Increase the client's wall suction","Strip the client's chest tube","Reposition the client","Clamp the client's chest tube"], correct:[2], rationale:"Chest burning with a chest tube is often caused by pleural irritation or tube pressure against tissues from prolonged positioning. The first and safest action is to reposition the client, which can relieve pressure from the tube and improve drainage and lung expansion. The nurse then reassesses pain and tube function.", chapter:1, chapName:"Respiratory & Lung", displayNumber:42},
+        {q:"The nurse provides discharge instructions after a rhinoplasty. Which statement by the patient indicates successful teaching?", opts:["\"I can take 800 mg ibuprofen for pain control.\"","\"I will safely remove and reapply nasal packing daily.\"","\"My nose will look normal after 24 hours when the swelling goes away.\"","\"I will keep my head elevated for 48 hours to minimize swelling and pain.\""], correct:[3], rationale:"Keeping the head elevated (30–45°) for 48 hours post-rhinoplasty reduces swelling, promotes venous drainage, minimizes pain and pressure, and prevents bleeding. NSAIDs like ibuprofen are contraindicated post-rhinoplasty as they increase bleeding risk. Patients should never self-remove nasal packing.", chapter:4, chapName:"Airway & Tracheostomy", displayNumber:43},
+        {q:"A nurse is assessing a client for hypoxemia during an asthma attack. Which of the following manifestations should the nurse expect?", opts:["Dysphagia","Hypotension","Nausea","Agitation"], correct:[3], rationale:"During an asthma attack, airway obstruction causes hypoxemia. One of the earliest signs of hypoxemia is neurological change — the brain is highly sensitive to low O₂. Restlessness, agitation, and anxiety occur before other signs because cerebral hypoxia stimulates the sympathetic nervous system. This is a warning sign of worsening respiratory status.", chapter:1, chapName:"Respiratory & Lung", displayNumber:44},
+        {q:"A patient scheduled for a total laryngectomy asks, \"Will I be able to talk normally after surgery?\" What is the most accurate response by the nurse?", opts:["\"You will breathe through a permanent neck opening, but you will not be able to communicate orally.\"","\"You won't be able to talk right after surgery, but you will be able to speak after the tracheostomy tube is removed.\"","\"You will have a permanent opening in your neck, and you will need rehabilitation for some type of voice restoration.\"","\"You won't be able to speak as you used to, but artificial voice devices will give you the ability to speak normally.\""], correct:[2], rationale:"After a total laryngectomy, the larynx is removed — normal speech is permanently lost. However, voice restoration options exist: tracheoesophageal puncture (TEP) with voice prosthesis, esophageal speech, or electrolarynx. Rehabilitation is required. Saying the patient 'cannot communicate orally' is inaccurate, and saying devices allow 'normal' speech overpromises.", chapter:4, chapName:"Airway & Tracheostomy", displayNumber:45},
+        {q:"ABG Analysis — Interpret the following: pH 7.32, PaCO₂ 55, PaO₂ 200, HCO₃ 32", opts:["Fully compensated respiratory acidosis with hyperoxemia","Partially compensated respiratory acidosis with hyperoxemia","Metabolic alkalosis with respiratory compensation","Uncompensated respiratory acidosis with hyperoxemia"], correct:[1], rationale:"pH 7.32 = acidotic. PaCO₂ 55 = elevated → respiratory acidosis (primary). HCO₃ 32 = elevated → kidneys retaining bicarbonate to compensate (metabolic compensation), but pH still acidotic so compensation is PARTIAL. PaO₂ 200 = hyperoxemia, likely from high-flow O₂ or mechanical ventilation.", chapter:5, chapName:"ABG Interpretation", displayNumber:46},
+        {q:"A client admitted for atrial fibrillation complains of dyspnea and chest pain. The nurse would suspect:", opts:["Myocardial infarction","Pulmonary emboli","Pulmonary edema","Heart block"], correct:[1], rationale:"AFib causes blood pooling in the left atrial appendage, promoting thrombus formation. If the rhythm converts, a preexisting thrombus can dislodge and travel to the pulmonary vasculature, causing a pulmonary embolism (PE). Dyspnea and chest pain after AFib are classic PE signs. AFib is one of the most common causes of PE.", chapter:2, chapName:"Cardiac & ECG", displayNumber:47},
+        {q:"When needing to quickly estimate the ventricular rate for a patient with a regular heart rhythm using an ECG strip, the nurse will:", opts:["Count the number of large squares in the R-R interval and divide by 300","Calculate the number of small squares between QRS complexes and divide by 1500","Use the 3-second markers to count QRS complexes in 6 seconds and multiply by 10","Print a 1-minute ECG and count the number of QRS complexes"], correct:[2], rationale:"The 6-second method is the standard bedside technique for quick rate estimation. Find the 3-second markers on the ECG paper, count the number of QRS complexes in 6 seconds (two 3-second intervals), then multiply by 10. Example: 8 QRS complexes × 10 = 80 bpm. This method is quick and accurate for regular rhythms.", chapter:2, chapName:"Cardiac & ECG", displayNumber:48},
+        {q:"The nurse caring for a client in shock who is being mechanically hyperventilated explains that the rationale for this intervention is to:", opts:["Prevent atelectasis and respiratory failure","Decrease carbon dioxide levels in the blood","Rest the client to decrease metabolism","Stimulate endorphin production"], correct:[1], rationale:"In shock with metabolic acidosis from tissue hypoxia, mechanical hyperventilation lowers PaCO₂ by blowing off CO₂. This creates respiratory alkalosis that partially compensates for the metabolic acidosis, improving acid-base balance temporarily. This intervention buys time until the underlying cause of shock can be treated.", chapter:3, chapName:"Shock", displayNumber:49},
+        {q:"The nurse cares for a patient with COPD who appears thin and disheveled. Which question would the nurse ask first?", opts:["\"Do you experience shortness of breath with basic activities?\"","\"What do you understand about your disease?\"","\"What medications are you prescribed to take each day?\"","\"Do you have a strong support system?\""], correct:[0], rationale:"Thinness and dishevelment in a COPD patient suggests severe dyspnea and fatigue that impair self-care and ADLs. Asking about shortness of breath with basic activities first helps the nurse assess functional limitation, identify if dyspnea is preventing ADLs such as bathing, dressing, or eating, and determine priority interventions.", chapter:1, chapName:"Respiratory & Lung", displayNumber:50}
+    ];
+
+    var chapterList = [
+        {ch:1, name:"Respiratory & Lung", count: questions.filter(function(q){return q.chapter===1;}).length},
+        {ch:2, name:"Cardiac & ECG",      count: questions.filter(function(q){return q.chapter===2;}).length},
+        {ch:3, name:"Shock",              count: questions.filter(function(q){return q.chapter===3;}).length},
+        {ch:4, name:"Airway & Tracheostomy", count: questions.filter(function(q){return q.chapter===4;}).length},
+        {ch:5, name:"ABG Interpretation", count: questions.filter(function(q){return q.chapter===5;}).length}
+    ];
+
+    var chapterIndex = {};
+    questions.forEach(function(q, idx) {
+        if (!chapterIndex[q.chapter]) chapterIndex[q.chapter] = {firstIdx: idx};
+    });
+
+    function isMultiSelect(q) { return q.correct.length > 1; }
+
+    function updateSelectedCount() {
+        var q = questions[currentQuestion];
+        var el = document.getElementById('selectedCount');
+        if (isMultiSelect(q) && !answered) {
+            el.textContent = selectedOptions.length > 0
+                ? 'Selected: ' + selectedOptions.length + ' of ' + q.correct.length + ' correct answers'
+                : 'Select all that apply';
+        } else { el.textContent = ''; }
+    }
+
+    function selectOption(idx) {
+        if (answered) return;
+        var q = questions[currentQuestion];
+        if (isMultiSelect(q)) {
+            var pos = selectedOptions.indexOf(idx);
+            if (pos === -1) { selectedOptions.push(idx); }
+            else { selectedOptions.splice(pos, 1); }
+            document.querySelectorAll('.option').forEach(function(o, i) {
+                o.classList.toggle('selected', selectedOptions.indexOf(i) !== -1);
+            });
+            updateSelectedCount();
+            document.getElementById('cancelBtn').classList.toggle('show', selectedOptions.length > 0);
+            if (selectedOptions.length === q.correct.length) {
+                document.getElementById('nextBtn').disabled = false;
+                submitAnswer();
+            }
+        } else {
+            selectedOptions = [idx];
+            document.querySelectorAll('.option').forEach(function(o, i) {
+                o.classList.toggle('selected', i === idx);
+            });
+            updateSelectedCount();
+            document.getElementById('cancelBtn').classList.add('show');
+            document.getElementById('nextBtn').disabled = false;
+            submitAnswer();
+        }
+    }
+
+    function submitAnswer() {
+        answered = true;
+        var q = questions[currentQuestion];
+        var isCorrect = selectedOptions.length === q.correct.length &&
+            selectedOptions.every(function(i){ return q.correct.indexOf(i) !== -1; });
+        document.querySelectorAll('.option').forEach(function(o, i) {
+            o.classList.remove('selected');
+            if (q.correct.indexOf(i) !== -1) { o.classList.add('correct'); }
+            else if (selectedOptions.indexOf(i) !== -1) { o.classList.add('incorrect'); }
+        });
+        var tag = document.getElementById('resultTag');
+        tag.textContent = isCorrect ? '✓ Correct' : '✗ Incorrect';
+        tag.className = 'result-tag ' + (isCorrect ? 'correct' : 'incorrect');
+        document.getElementById('rationaleText').textContent = q.rationale;
+        document.getElementById('rationale').classList.add('show');
+        document.getElementById('cancelBtn').classList.remove('show');
+        document.getElementById('nextBtn').disabled = false;
+    }
+
+    function cancelSelection() {
+        selectedOptions = [];
+        document.querySelectorAll('.option').forEach(function(o) {
+            o.classList.remove('selected','correct','incorrect');
+        });
+        document.getElementById('rationale').classList.remove('show');
+        document.getElementById('resultTag').innerHTML = '';
+        document.getElementById('resultTag').className = 'result-tag';
+        document.getElementById('cancelBtn').classList.remove('show');
+        document.getElementById('nextBtn').disabled = true;
+        answered = false;
+        updateSelectedCount();
+    }
+
+    function skipQuestion() { cancelSelection(); nextCard(); }
+
+    function nextCard() {
+        currentQuestion = currentQuestion < questions.length - 1 ? currentQuestion + 1 : 0;
+        loadQuestion();
+    }
+
+    function previousCard() {
+        if (currentQuestion > 0) { currentQuestion--; loadQuestion(); }
+    }
+
+    function randomCard() {
+        var idx;
+        do { idx = Math.floor(Math.random() * questions.length); }
+        while (idx === currentQuestion && questions.length > 1);
+        currentQuestion = idx;
+        loadQuestion();
+    }
+
+    function buildChapterGrid() {
+        var grid = document.getElementById('chapterGrid');
+        grid.innerHTML = '';
+        var currentCh = questions[currentQuestion].chapter;
+        chapterList.forEach(function(item) {
+            var card = document.createElement('div');
+            card.className = 'ch-card' + (item.ch === currentCh ? ' active' : '');
+            card.id = 'ch-card-' + item.ch;
+            card.setAttribute('data-name', (item.ch + ' ' + item.name).toLowerCase());
+            card.innerHTML = '<div class="ch-num">' + item.ch + '</div><div class="ch-info"><div class="ch-title">' + item.name + '</div><div class="ch-count">' + item.count + ' questions</div></div>';
+            card.onclick = (function(c){ return function(){ jumpToChapter(c); }; })(item.ch);
+            grid.appendChild(card);
+        });
+        var active = document.getElementById('ch-card-' + currentCh);
+        if (active) setTimeout(function(){ active.scrollIntoView({block:'nearest',behavior:'smooth'}); }, 50);
+    }
+
+    function jumpToChapter(ch) { currentQuestion = chapterIndex[ch].firstIdx; loadQuestion(); closeChapterModal(); }
+    function openChapterModal() { buildChapterGrid(); document.getElementById('chSearch').value = ''; document.getElementById('chapterModal').classList.add('open'); }
+    function closeChapterModal() { document.getElementById('chapterModal').classList.remove('open'); }
+    function filterChapters(query) {
+        var q = query.toLowerCase().trim();
+        document.querySelectorAll('.ch-card').forEach(function(card) {
+            card.classList.toggle('hidden', q !== '' && !card.getAttribute('data-name').includes(q));
+        });
+    }
+
+    document.getElementById('chapterModal').addEventListener('click', function(e) {
+        if (e.target === this) closeChapterModal();
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (document.getElementById('chapterModal').classList.contains('open')) {
+            if (e.key === 'Escape') closeChapterModal();
+            return;
+        }
+        if (e.key >= '1' && e.key <= '6') {
+            var idx = parseInt(e.key) - 1;
+            if (idx < questions[currentQuestion].opts.length) selectOption(idx);
+        } else if (e.key >= 'a' && e.key <= 'f') { selectOption(e.key.charCodeAt(0) - 97);
+        } else if (e.key >= 'A' && e.key <= 'F') { selectOption(e.key.charCodeAt(0) - 65);
+        } else if (e.key === 'ArrowLeft' && !document.getElementById('prevBtn').disabled) { previousCard();
+        } else if (e.key === 'ArrowRight' && !document.getElementById('nextBtn').disabled) { nextCard();
+        } else if (e.key === 'Escape' && document.getElementById('cancelBtn').classList.contains('show')) { cancelSelection();
+        } else if (e.key === 'r' || e.key === 'R') { randomCard();
+        } else if (e.key === 's' || e.key === 'S') { skipQuestion(); }
+    });
+
+    function loadQuestion() {
+        var q = questions[currentQuestion];
+        if (!q) return;
+        selectedOptions = [];
+        answered = false;
+        document.getElementById('chapterName').textContent = q.chapName;
+        document.getElementById('qTypeBadge').textContent = isMultiSelect(q) ? 'Multiple' : 'Single';
+        document.getElementById('questionNumber').textContent = q.displayNumber;
+        document.getElementById('question').textContent = q.q;
+        document.getElementById('counter').textContent = (currentQuestion + 1) + '/' + questions.length;
+        document.getElementById('rationale').classList.remove('show');
+        document.getElementById('resultTag').innerHTML = '';
+        document.getElementById('resultTag').className = 'result-tag';
+        document.getElementById('cancelBtn').classList.remove('show');
+        document.getElementById('nextBtn').disabled = true;
+        document.getElementById('prevBtn').disabled = currentQuestion === 0;
+        document.getElementById('progressBar').style.width = ((currentQuestion + 1) / questions.length * 100).toFixed(1) + '%';
+        var container = document.getElementById('options');
+        container.innerHTML = '';
+        q.opts.forEach(function(opt, i) {
+            var div = document.createElement('div');
+            div.className = 'option';
+            div.innerHTML = '<div class="option-letter">' + String.fromCharCode(65 + i) + '</div><div>' + opt + '</div>';
+            div.onclick = (function(idx){ return function(){ selectOption(idx); }; })(i);
+            container.appendChild(div);
+        });
+        updateSelectedCount();
+    }
+
+    window.previousCard = previousCard; window.nextCard = nextCard; window.skipQuestion = skipQuestion;
+    window.cancelSelection = cancelSelection; window.randomCard = randomCard;
+    window.openChapterModal = openChapterModal; window.closeChapterModal = closeChapterModal; window.filterChapters = filterChapters;
+
+    loadQuestion();
+})();
+</script>
+</body>
+</html>
